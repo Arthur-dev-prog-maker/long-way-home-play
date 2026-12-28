@@ -54,8 +54,32 @@
   @keyframes danger{from{transform:scale(1);box-shadow:0 0 0 0 rgba(255,50,60,.8)}to{transform:scale(1.18);box-shadow:0 0 0 14px rgba(255,50,60,.15)}}
   .gbtn.down{transform:scale(.92);filter:brightness(1.15)}
   #joyBase{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);display:none;z-index:6;pointer-events:none}
+  /* the line between walking and running, always there. Lit while he is quiet */
+  #joyRing{position:absolute;inset:14.8px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
+  #joyBase.quiet #joyRing{border-color:#7affc8;box-shadow:0 0 14px rgba(122,255,200,.55),inset 0 0 14px rgba(122,255,200,.3)}
   #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
   .hint{position:absolute;left:18px;bottom:22px;font-size:12px;color:rgba(255,255,255,.75);max-width:42vw;text-shadow:0 1px 3px #000;line-height:1.35}
+  /* the tutorial: one prompt between the thumbs, and the control it is about glows */
+  .lesson{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(335px,44vw);padding:10px 16px;border-radius:16px;background:rgba(6,10,24,.86);border:1.5px solid var(--bulb);font-size:19px;font-weight:700;line-height:1.3;text-align:center;text-wrap:balance;box-shadow:0 4px 24px rgba(0,0,0,.45);animation:lin .25s ease-out}
+  .lesson[hidden],body:not(.playing) .lesson{display:none}
+  .playing[data-teach=jump] #btnJump,.playing[data-teach=power] #btnPower{outline:3px solid #fff3b0;outline-offset:3px}
+  .lesson.ok{border-color:#7affc8;color:#7affc8}
+  @keyframes lin{from{opacity:0;transform:translate(-50%,10px)}}
+  @keyframes teach{from{box-shadow:0 0 0 0 rgba(255,228,90,.9)}to{box-shadow:0 0 0 16px rgba(255,228,90,0)}}
+  .playing[data-teach=jump] #btnJump,.playing[data-teach=power] #btnPower,.playing[data-teach=bar] #panic{animation:teach 1s ease-out infinite}
+  .playing[data-teach=bar] #panic{overflow:visible}
+  .playing[data-teach=pip] .pip{font-size:14px;height:17px}
+  #ghostStick,#ghostLook{position:fixed;z-index:4;pointer-events:none;display:none}
+  .playing[data-teach=stick] #ghostStick,.playing[data-teach=look] #ghostLook{display:block}
+  #ghostStick{left:max(56px,env(safe-area-inset-left));bottom:52px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,228,90,.55);animation:teach 1.4s ease-out infinite}
+  #ghostStick i{position:absolute;inset:14.8px;border-radius:50%;border:2px dashed rgba(122,255,200,.7)}
+  #ghostStick b{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:rgba(255,228,90,.75);animation:push 1.6s ease-in-out infinite alternate}
+  #ghostLook{right:30vw;top:46%;width:110px;height:44px;border-radius:999px;border:2px solid rgba(255,228,90,.45)}
+  #ghostLook b{position:absolute;left:4px;top:4px;width:32px;height:32px;border-radius:50%;background:rgba(255,228,90,.75);animation:slide 1.3s ease-in-out infinite alternate}
+  .joying #ghostStick,.keys #ghostStick{display:none!important}
+  @keyframes push{from{transform:translateY(6px)}to{transform:translateY(-24px)}}
+  @keyframes slide{to{transform:translateX(66px)}}
+  @media (prefers-reduced-motion:reduce){ .lesson,#ghostStick,#ghostStick b,#ghostLook b,.playing[data-teach] .gbtn,.playing[data-teach] #panic{animation:none!important} .playing[data-teach=jump] #btnJump,.playing[data-teach=power] #btnPower,.playing[data-teach=bar] #panic{box-shadow:0 0 0 5px rgba(255,228,90,.8)} }
   .toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--panel);border:1px solid rgba(63,240,255,.45);padding:10px 16px;border-radius:14px;max-width:min(560px,80vw);font-size:14px;line-height:1.4;z-index:8;pointer-events:none;text-align:center}
   .toast.low{top:auto;bottom:16px;max-width:min(460px,52vw)}
   .toast b{display:block;color:var(--glow);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px}
@@ -91,7 +115,9 @@
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div id="joyBase"><div id="joyKnob"></div></div>
+<div id="joyBase"><div id="joyRing"></div><div id="joyKnob"></div></div>
+<div id="ghostStick" aria-hidden="true"><i></i><b></b></div>
+<div id="ghostLook" aria-hidden="true"><b></b></div>
 
 <div class="vig" id="vig"></div>
 <div class="hud hidden" id="hud">
@@ -104,6 +130,7 @@
   </div>
   <div class="tr"><canvas id="mini" width="264" height="264"></canvas><div class="stats"><span class="pill">✦ <b id="coinN">0</b></span><span class="pill">LOG <b id="logN">0</b></span><span class="pill" id="humPill" hidden>HUMS <b id="humN">0</b></span></div></div>
   <div class="hint" id="hint"></div>
+  <div class="lesson" id="lesson" role="status" hidden></div>
   <div class="br"><div class="gbtn" id="btnPower">BLINK</div><div class="gbtn" id="btnJump">JUMP</div></div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -115,7 +142,7 @@
     <h1>LONG WAY <span>HOME</span></h1>
     <p>Stranded on Earth, a young alien has to cross Chicago, New York and Miami to collect three lost ship parts and get back to Area 51. People will scream. Don't let the panic spread.</p>
     <div class="btns"><button class="obtn main" id="btnPlay">Play</button><button class="obtn" id="btnLevels">Levels</button></div>
-    <p class="small" style="margin-top:14px">Left thumb moves · drag right side to look · hold JUMP in the air to float · POWER sleeps nearby people or blinks you forward<br><a href="../">Play the original 2D version</a></p>
+    <p class="small" style="margin-top:14px"><a href="../">Play the original 2D version</a></p>
   </div>
 </div>
 <div class="ov" id="ovLevels" hidden>
@@ -125,16 +152,16 @@
   <div class="card"><div class="kick" id="cardKick"></div><h2 id="cardTitle"></h2><p id="cardText"></p><p class="small" id="cardTip"></p><div class="btns"><button class="obtn main" id="btnGo">Go</button><button class="obtn" id="btnCardBack">Levels</button></div></div>
 </div>
 <div class="ov" id="ovPause" hidden>
-  <div class="card"><h2>Paused</h2><div class="btns"><button class="obtn main" id="btnResume">Resume</button><button class="obtn" id="btnRestart">Restart level</button><button class="obtn" id="btnMute">Sound: on</button><button class="obtn" id="btnQuit">Levels</button></div></div>
+  <div class="card"><h2>Paused</h2><div class="btns"><button class="obtn main" id="btnResume">Resume</button><button class="obtn" id="btnRestart">Restart level</button><button class="obtn" id="btnMute">Sound: on</button><button class="obtn" id="btnTips">Tips: on</button><button class="obtn" id="btnTipsAgain">Show tips again</button><button class="obtn" id="btnQuit">Levels</button></div></div>
 </div>
 <div class="ov" id="ovEnd" hidden>
   <div class="card"><div class="kick" id="endKick"></div><h2 id="endTitle"></h2><p id="endStory"></p><div class="statgrid" id="endStats"></div><div class="btns"><button class="obtn main" id="btnNext">Next level</button><button class="obtn" id="btnReplay">Replay</button><button class="obtn" id="btnEndLevels">Levels</button></div></div>
 </div>
 <div class="ov" id="ovCaught" hidden>
-  <div class="card"><div class="kick" style="color:#ff7a7a">Panic hit 100%</div><h2>They called it in.</h2><p>Agents are on the way. Back to the last checkpoint.</p></div>
+  <div class="card"><div class="kick" style="color:#ff7a7a">Caught</div><h2 id="caughtTitle">A patrol saw you.</h2><p id="caughtText">Back to the last checkpoint.</p></div>
 </div>
 <div id="loading" hidden><div class="spin"></div><div id="loadingText">Loading…</div></div>
 <div id="rotate">Turn your phone sideways to play.</div>
-<script type="module" src="game.js?v=b92c85d"></script>
+<script type="module" src="game.js?v=87d8f69"></script>
 </body>
 </html>
