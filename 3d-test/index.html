@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Long Way Home (test version)</title>
-<meta name="description" content="A 3D open-world adventure. A stranded alien crosses Chicago, New York and Miami to get back to the ship at Area 51.">
 <meta name="robots" content="noindex">
+<meta name="description" content="A 3D open-world adventure. A stranded alien crosses Chicago, New York and Miami to get back to the ship at Area 51.">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon-192.png">
 <style>
@@ -33,13 +33,15 @@
   .panic u.edgy{left:40%}
   .panic u.hunted{left:75%}
   /* stealth read-out: QUIET while walking, HIDDEN in cover */
-  .pip{font-size:10px;letter-spacing:.2em;font-weight:700;color:#bfe9ff;text-shadow:0 1px 2px #000;
+  .pip{font-size:10px;letter-spacing:.2em;font-weight:700;color:#bfe9ff;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.7);
        opacity:0;transition:opacity .18s;margin-top:1px;height:12px}
   .pip.hid{color:#7affc8}
   .pip.hunt{color:#ff5a66;animation:pulse .45s infinite alternate}
   /* cover vignette: the screen closes in a little when you are pressed into somewhere dark */
   .vig{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s;
        box-shadow:inset 0 0 120px 40px rgba(0,8,14,.72)}
+  /* a gust of the storm: sand crowds in from the edges, never over him in the middle */
+  .dust{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse 62% 74% at 50% 52%,rgba(206,150,118,0) 42%,rgba(206,150,118,.5) 82%,rgba(176,120,96,.78) 112%)}
   @keyframes pulse{to{box-shadow:0 0 14px #ff3a3a}}
   .tr{position:absolute;right:max(10px,env(safe-area-inset-right));top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   #mini{width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#111;box-shadow:0 2px 12px rgba(0,0,0,.5)}
@@ -137,6 +139,7 @@
 <div id="ghostStick" aria-hidden="true"><i></i><b></b></div>
 <div id="ghostLook" aria-hidden="true"><b></b></div>
 
+<div class="dust" id="dust"></div>
 <div class="vig" id="vig"></div>
 <div class="hud hidden" id="hud">
   <div class="tl"><button class="ibtn" id="btnPause" aria-label="Pause">❚❚</button><button class="ibtn" id="btnFs" aria-label="Fullscreen">⛶</button></div>
@@ -184,6 +187,6 @@
 </div>
 <div id="loading" hidden><div class="spin"></div><div id="loadingText">Loading…</div></div>
 <div id="rotate">Turn your phone sideways to play.</div>
-<script type="module" src="game.js?v=4045986"></script>
+<script type="module" src="game.js?v=7e89a87"></script>
 </body>
 </html>
