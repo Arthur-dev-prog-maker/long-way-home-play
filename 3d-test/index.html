@@ -41,7 +41,7 @@
   .vig{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s;
        box-shadow:inset 0 0 120px 40px rgba(0,8,14,.72)}
   /* a gust of the storm: sand crowds in from the edges, never over him in the middle */
-  .dust{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse 62% 74% at 50% 52%,rgba(206,150,118,0) 42%,rgba(206,150,118,.5) 82%,rgba(176,120,96,.78) 112%)}
+  .dust{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;will-change:opacity;transition:opacity .35s linear;background:radial-gradient(ellipse 62% 74% at 50% 52%,rgba(206,150,118,0) 42%,rgba(206,150,118,.5) 82%,rgba(176,120,96,.78) 112%)}
   @keyframes pulse{to{box-shadow:0 0 14px #ff3a3a}}
   .tr{position:absolute;right:max(10px,env(safe-area-inset-right));top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   #mini{width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#111;box-shadow:0 2px 12px rgba(0,0,0,.5)}
@@ -187,6 +187,6 @@
 </div>
 <div id="loading" hidden><div class="spin"></div><div id="loadingText">Loading…</div></div>
 <div id="rotate">Turn your phone sideways to play.</div>
-<script type="module" src="game.js?v=7e89a87"></script>
+<script type="module" src="game.js?v=d0e5692"></script>
 </body>
 </html>
